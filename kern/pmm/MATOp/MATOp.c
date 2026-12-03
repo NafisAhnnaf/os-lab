@@ -26,13 +26,42 @@
  * allocation table is protected by mem_lock() / mem_unlock(). Keep your code
  * between the two calls and do not return in between.
  */
+static unsigned int last_allocated_index = VM_USERLO_PI;
+
 unsigned int palloc()
 {
     unsigned int palloc_free_index = 0;
 
     mem_lock();
 
-    // TODO [Lab 1]
+    unsigned int nps = get_nps();
+    unsigned int limit = nps < VM_USERHI_PI ? nps : VM_USERHI_PI;
+
+    if (last_allocated_index < VM_USERLO_PI || last_allocated_index >= limit) {
+        last_allocated_index = VM_USERLO_PI;
+    }
+
+    // Search from last_allocated_index to limit
+    for (unsigned int i = last_allocated_index; i < limit; i++) {
+        if (at_is_norm(i) && !at_is_allocated(i)) {
+            at_set_allocated(i, 1);
+            palloc_free_index = i;
+            last_allocated_index = i;
+            break;
+        }
+    }
+
+    // Wrap around from VM_USERLO_PI to last_allocated_index if not found
+    if (palloc_free_index == 0) {
+        for (unsigned int i = VM_USERLO_PI; i < last_allocated_index; i++) {
+            if (at_is_norm(i) && !at_is_allocated(i)) {
+                at_set_allocated(i, 1);
+                palloc_free_index = i;
+                last_allocated_index = i;
+                break;
+            }
+        }
+    }
 
     mem_unlock();
 
@@ -50,6 +79,6 @@ unsigned int palloc()
 void pfree(unsigned int pfree_index)
 {
     mem_lock();
-    // TODO [Lab 1]
+    at_set_allocated(pfree_index, 0);
     mem_unlock();
 }

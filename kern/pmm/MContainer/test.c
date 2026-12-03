@@ -5,7 +5,7 @@ int MContainer_test1()
 {
     if (container_get_quota(0) <= 10000) {
         dprintf("test 1.1 failed: (%d <= 10000)\n", container_get_quota(0));
-        return 1;
+        return 1; 
     }
     if (container_can_consume(0, 10000) != 1) {
         dprintf("test 1.2 failed: (%d != 1)\n", container_can_consume(0, 10000));

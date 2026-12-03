@@ -23,12 +23,12 @@ void pmem_init(unsigned int mbi_addr)
     unsigned int nps;
 
     // TODO [Lab 1]: Define your local variables here.
+    unsigned int max_size = 0;
 
     // Calls the lower layer initialization primitive.
     // The parameter mbi_addr should not be used in the further code.
     devinit(mbi_addr);
     mem_spinlock_init();
-
     /**
      * Calculate the total number of physical pages provided by the hardware and
      * store it into the local variable nps.
@@ -36,7 +36,12 @@ void pmem_init(unsigned int mbi_addr)
      *       divided by the page size.
      */
     // TODO [Lab 1]
-
+    for(int i = 0; i<get_size(); i++){
+        max_size = max(get_mms(i)+get_mml(i), max_size);
+        
+    }
+    nps = max_size/PAGESIZE;
+     
     set_nps(nps);  // Setting the value computed above to NUM_PAGES.
 
     /**
@@ -63,4 +68,27 @@ void pmem_init(unsigned int mbi_addr)
      *    so in that case, you should consider those pages as unavailable.
      */
     // TODO [Lab 1]
+    for(int i = 0; i < nps; i++){
+        if(i >= VM_USERLO_PI && i < VM_USERHI_PI){
+            int usable = 0;
+            for (int j = 0; j < get_size(); j++){
+                if(is_usable(j)){
+                    unsigned int start = get_mms(j);
+                    unsigned int len = get_mml(j);
+                    if(start <= i * PAGESIZE && (i + 1) * PAGESIZE <= start + len){
+                        usable = 1;
+                        break;
+                    }
+                }
+            }
+            if (usable) {
+                at_set_perm(i, 2);
+            } else {
+                at_set_perm(i, 0);
+            }
+        } else {
+            at_set_perm(i, 1);
+        }
+    }
+
 }
