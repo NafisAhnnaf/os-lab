@@ -17,6 +17,19 @@
  */
 unsigned int kctx_new(void *entry, unsigned int id, unsigned int quota)
 {
-    // TODO [Lab 4]
-    return 0;
+    unsigned int pid;
+
+    if (!container_can_consume(id, quota)) {
+        return NUM_IDS;
+    }
+
+    pid = alloc_mem_quota(id, quota);
+    if (pid == NUM_IDS) {
+        return NUM_IDS;
+    }
+
+    kctx_set_esp(pid, (void *) proc_kstack[pid].kstack_hi);
+    kctx_set_eip(pid, entry);
+
+    return pid;
 }

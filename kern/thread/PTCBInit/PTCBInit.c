@@ -8,9 +8,11 @@
  */
 void tcb_init(unsigned int mbi_addr)
 {
-    // TODO [Lab 4]: define your local variables here.
+    unsigned int pid;
 
     paging_init(mbi_addr);
 
-    // TODO [Lab 4]
+    for (pid = 0; pid < NUM_IDS; pid++) {
+        tcb_init_at_id(pid);
+    }
 }
